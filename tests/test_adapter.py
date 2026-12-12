@@ -63,4 +63,4 @@ def test_cif_explicit_atoms_are_p1():
 def test_rpc_survives_malformed_request():
     p=subprocess.run([sys.executable,'backend/server.py'],input='bad json\n'+json.dumps({'id':2,'method':'health'})+'\n',text=True,capture_output=True,check=True)
     a,b=map(json.loads,p.stdout.splitlines())
-    assert 'error' in a and b['id']==2 and b['result']['version']=='0.6.0'
+    assert 'error' in a and b['id']==2 and b['result']['version']=='0.6.1'

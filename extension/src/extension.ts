@@ -25,9 +25,6 @@ function at(base: vscode.Uri, fsPath: string) {
   const file = vscode.Uri.file(fsPath);
   return base.scheme === 'file' ? file : base.with({ path: file.path });
 }
-async function hasClusterManager() {
-  return (await vscode.commands.getCommands(true)).includes('physics.hpc.dashboard');
-}
 function selectCalculation(uri?: vscode.Uri) {
   if (activeCalculation?.toString() === uri?.toString()) return;
   activeCalculation = uri;
@@ -43,14 +40,12 @@ async function workspaceStat(uri: vscode.Uri) {
       }),
     ]);
   } catch (e) {
-    const remote = vscode.env.remoteName && (await hasClusterManager());
-    const action = remote ? 'Check connection' : 'Open another folder';
+    const action = 'Open another folder';
     void vscode.window
       .showErrorMessage('Cannot access ' + uri.path + '. ' + error(e), 'Retry', action)
       .then((v) => {
         if (v === 'Retry') void vscode.commands.executeCommand('physics.openInPhysics', uri);
-        if (v === action)
-          void vscode.commands.executeCommand(remote ? 'physics.hpc.dashboard' : 'physics.open');
+        if (v === action) void vscode.commands.executeCommand('physics.open');
       });
     throw new vscode.CancellationError();
   } finally {
@@ -72,7 +67,6 @@ export async function activate(ctx: vscode.ExtensionContext) {
         try {
           return await fn(...args);
         } catch (e) {
-          if (id === 'physics.remoteTerminal') throw e;
           if (!(e instanceof vscode.CancellationError)) {
             backend.output.appendLine(id + ' failed. ' + error(e));
             void vscode.window.showErrorMessage(error(e));
@@ -95,21 +89,6 @@ export async function activate(ctx: vscode.ExtensionContext) {
           ? [activeCalculation]
           : [];
     return compare(ctx, backend, folders);
-  });
-  command('physics.remoteTerminal', async () => {
-    requireTrust();
-    const root = vscode.workspace.workspaceFolders?.[0]?.uri;
-    if (!vscode.env.remoteName || !root)
-      throw Error('Connect to a remote workspace before opening the HPC3 terminal.');
-    const terminal = vscode.window.createTerminal({
-      name: 'HPC3 · ' + path.posix.basename(root.path),
-      cwd: root,
-    });
-    terminal.show();
-    const pid = await terminal.processId;
-    if (!pid || terminal.exitStatus)
-      throw Error('The remote shell did not start. Check the workspace and reconnect.');
-    return { ok: true };
   });
   command('physics.runtimeStatus', () => backend.runtime.status(true));
   command('physics.configureRuntime', () => backend.runtime.setup());
@@ -482,7 +461,6 @@ function bindPanel(
               },
               remote: vscode.env.remoteName || 'local',
               hostName: hostname(),
-              hpcAvailable: await hasClusterManager(),
               customEditor: !!document,
               agentSharing: agents.isShared(panel),
             });
@@ -512,18 +490,6 @@ function bindPanel(
             break;
           case 'pin':
             await tree.pin(uri);
-            reply(true);
-            break;
-          case 'hasClusterManager':
-            reply(await hasClusterManager());
-            break;
-          case 'connection':
-            if (!(await hasClusterManager())) {
-              await vscode.commands.executeCommand('workbench.action.showRemoteMenu');
-              reply(true);
-              break;
-            }
-            await vscode.commands.executeCommand('physics.hpc.dashboard');
             reply(true);
             break;
           case 'load':

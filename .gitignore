@@ -13,6 +13,5 @@ __pycache__/
 ssh/
 extension/backend/
 extension/dist/
-extension-hpc/dist/
 
 /.vscode-test/

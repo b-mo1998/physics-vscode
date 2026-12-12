@@ -1,6 +1,6 @@
-# Build the VS Code extensions
+# Build Physics for VS Code
 
-For normal installation, use the [ready-made downloads](../README.md#1-download-an-extension).
+For normal installation, use the [ready-made installer](../README.md#1-download-physics).
 
 ## From source
 
@@ -13,7 +13,7 @@ npm test
 npm run package:extensions
 ```
 
-Both VSIX files are written to `build/extensions/`. Install them individually through **Extensions → … → Install from VSIX…**. The tests need permission to create local sockets.
+The Physics VSIX file is written to `build/extensions/`. Install it through **Extensions → … → Install from VSIX…**. The tests need permission to create local sockets.
 
 ## Scientific tests
 
@@ -30,7 +30,6 @@ Some reference tests require external datasets and may skip. Normal extension us
 ## Project layout
 
 - [Physics](../extension/) contains the workspace extension, calculation viewer and optional MCP connector.
-- [HPC](../extension-hpc/) contains the local SSH and HPC3 controls.
 - [Backend](../backend/) contains the scientific readers and analysis logic.
 
 The build stages a headless subset of the scientific backend and includes the applicable library notices. Keep calculation data, credentials, licensed pseudopotentials and local SSH settings out of commits and issue reports.

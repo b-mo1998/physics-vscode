@@ -34,13 +34,6 @@ export async function jobDefaults() {
       cfg.get<string | number>('job.' + k),
     ]),
   );
-  if (!defaults.account && vscode.env.remoteName === 'ssh-remote' && clusterProfile() === 'HPC3') {
-    try {
-      defaults.account = (await vscode.commands.executeCommand<string>('physics.hpc.jobAccount')) || '';
-    } catch {
-      // Science works independently of the optional local manager.
-    }
-  }
   return defaults;
 }
 export class Workflows {

@@ -141,7 +141,6 @@ function App() {
   });
   const [controls, setControls] = useState(true),
     [inspector, setInspector] = useState(true);
-  const [canCheckConnection, setCanCheckConnection] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
   const [slow, setSlow] = useState(false);
   const stopRef = useRef<() => void>(() => {}),
@@ -241,10 +240,6 @@ function App() {
       .catch((e) => {
         setError(e.message);
         setBusy(false);
-        if (document.body.dataset.hpc === 'true')
-          void rpc('hasClusterManager')
-            .then(setCanCheckConnection)
-            .catch(() => {});
       });
     const receive = (e: MessageEvent) => {
       const m = e.data;
@@ -588,9 +583,6 @@ function App() {
           <button onClick={() => act('openFolder').catch(() => {})}>Open folder…</button>
           <button onClick={() => act('newTab', { page }).catch(() => {})}>New tab</button>
           <button onClick={() => act('pin').catch(() => {})}>Pin calculation folder</button>
-          {init?.hpcAvailable && (
-            <button onClick={() => act('connection').catch(() => {})}>Cluster dashboard</button>
-          )}
           {data && (
             <button
               onClick={() =>
@@ -1367,9 +1359,6 @@ function App() {
                   Set up Python…
                 </button>
               ) : null}
-              {canCheckConnection && (
-                <button onClick={() => act('connection').catch(() => {})}>Connection checks</button>
-              )}
               <button onClick={() => act('openFolder').catch(() => {})}>Open another folder…</button>
             </div>
           </>

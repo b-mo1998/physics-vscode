@@ -452,7 +452,7 @@ def dispatch(method,p):
     if method=='health':
         import spglib, pymatgen.core, scipy, monty
         from pymatgen.symmetry.analyzer import SpacegroupAnalyzer
-        return {'version':'0.6.0','python':sys.version.split()[0],'core':'vasp-analyzer 76892bc','qt_loaded':any(k.startswith('PySide6') for k in sys.modules)}
+        return {'version':'0.6.1','python':sys.version.split()[0],'core':'vasp-analyzer 76892bc','qt_loaded':any(k.startswith('PySide6') for k in sys.modules)}
     if method=='discover': return discover(**p)
     if method=='load': return load_page(**p)
     if method=='edit': return edit(**p)

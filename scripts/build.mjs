@@ -41,7 +41,6 @@ await Promise.all([
     define: { PHYSICS_VERSION: JSON.stringify(version) },
   }),
   build({ ...common, entryPoints: ['extension/src/extension.ts'], outfile: 'extension/dist/extension.js' }),
-  build({ ...common, entryPoints: ['extension-hpc/src/hpc.ts'], outfile: 'extension-hpc/dist/hpc.js' }),
   build({
     entryPoints: { webview: 'extension/webview/main.tsx', compare: 'extension/webview/Compare.tsx' },
     bundle: true,

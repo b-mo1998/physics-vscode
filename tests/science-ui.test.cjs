@@ -133,44 +133,17 @@ test('Physics works alone and shows the current calculation for tools', async ()
   assert.equal((await h.children('Recent Calculations')).length, 1);
 });
 
-test('adding the optional companion preserves standalone pins and removes both copies of an SSH pin', async () => {
-  const h = host({ remote: true });
-  const local = uri('/dfs6b/pub/user/graphene');
-  const remote = uri('/pub/user/graphene', 'vscode-remote', 'ssh-remote+physics-hpc3');
-  const shared = { uri: remote.toString(), path: remote.path, activeHost: true, label: 'Graphene' };
-  await h.tree.pin(local);
-  let sharedPins = [];
-  h.registered.set('physics.hpc.pins', () => sharedPins);
-  assert.equal((await h.pins()).length, 1);
-  sharedPins = [shared, { ...shared, label: 'Other cluster', activeHost: false }];
-  await h.execute('physics.pinsChanged');
-  const pins = await h.pins();
-  assert.equal(pins.length, 1);
-  assert.equal(pins[0].label, shared.label);
-  assert.equal(pins[0].command.arguments[0].scheme, 'file');
-  assert.equal(pins[0].command.arguments[0].path, remote.path);
-  h.registered.set('physics.hpc.unpin', (raw) => {
-    assert.equal(raw, shared.uri);
-    sharedPins = [];
-  });
-  await h.execute('physics.removePin', pins[0]);
-  assert.equal((await h.pins()).length, 0);
-  await h.tree.pin(local);
-  assert.deepEqual(h.calls.at(-1), ['physics.hpc.pin', local, true]);
-});
-
 test('independent remote paths and SSH windows without a workspace stay host-local', async () => {
   const other = host({ remote: true, hostname: 'other-campus' });
   for (const path of ['/dfs6b/pub/alice', '/pub/alice']) await other.tree.pin(uri(path));
   assert.equal((await other.pins()).length, 2);
   const empty = host({ remote: true, workspace: false });
-  empty.registered.set('physics.hpc.pins', () => []);
   await empty.tree.pin(uri('/calc'));
   assert.equal((await empty.pins()).length, 1);
   assert.equal(empty.calls.length, 0);
 });
 
-test('tool browser only offers available cluster commands and stops a stale folder selection', async () => {
+test('tool browser stops a stale folder selection', async () => {
   const h = host();
   const first = uri('/runs/<sample>'),
     second = uri('/runs/another');
@@ -178,15 +151,12 @@ test('tool browser only offers available cluster commands and stops a stale fold
   load('actions', h.vscode).actions(h.current);
   await h.receive('ready');
   assert.equal(h.messages[0].folder, first.fsPath);
-  assert.equal(h.messages[0].commands.length, 0);
   assert.ok(!h.panel.webview.html.includes(first.path));
-  h.registered.set('physics.hpc.dashboard', () => {});
   h.change(second);
   const id = 'physics.workflow.Submit';
   await h.receive({ id, target: first.toString() });
   assert.equal(h.calls.length, 0);
   assert.equal(h.messages[1].folder, second.fsPath);
-  assert.deepEqual([...h.messages[1].commands], ['physics.hpc.dashboard']);
   await h.receive({ id, target: second.toString() });
   await h.receive({ id: 'some.other.command' });
   assert.deepEqual(h.calls, [[id]]);

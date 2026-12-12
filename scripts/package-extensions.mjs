@@ -6,15 +6,15 @@ const out = resolve('build/extensions');
 mkdirSync(out, { recursive: true });
 const cli = resolve('node_modules/@vscode/vsce/vsce');
 const version = JSON.parse(readFileSync('package.json', 'utf8')).version;
-for (const cwd of ['extension', 'extension-hpc']) {
+{
+  const cwd = 'extension';
   const spec = JSON.parse(readFileSync(join(cwd, 'package.json'), 'utf8'));
   assert.equal(spec.version, version);
-  assert(!spec.extensionDependencies && !spec.extensionPack, 'Packages must be independently installable');
-  if (cwd === 'extension')
-    assert(
-      readFileSync(join(cwd, 'backend/server.py'), 'utf8').includes("'version':'" + version + "'"),
-      'Update the scientific protocol version.',
-    );
+  assert(!spec.extensionDependencies && !spec.extensionPack, 'Physics must install independently');
+  assert(
+    readFileSync(join(cwd, 'backend/server.py'), 'utf8').includes("'version':'" + version + "'"),
+    'Update the scientific protocol version.',
+  );
   const cmd = (args) =>
     execFileSync(process.execPath, [cli, ...args, '--no-dependencies'], {
       cwd,
@@ -31,16 +31,12 @@ for (const cwd of ['extension', 'extension-hpc']) {
     'README.md',
     'CHANGELOG.md',
     spec.main.replace(/^\.\//, ''),
-    ...(cwd === 'extension'
-      ? [
-          'backend/server.py',
-          'backend/vendor/VASP-ANALYZER-LICENSE',
-          'dist/THIRD-PARTY-NOTICES.txt',
-          'dist/physics-mcp.cjs',
-          'dist/compare.js',
-          'dist/webview.js',
-        ]
-      : ['media/dashboard.html']),
+    'backend/server.py',
+    'backend/vendor/VASP-ANALYZER-LICENSE',
+    'dist/THIRD-PARTY-NOTICES.txt',
+    'dist/physics-mcp.cjs',
+    'dist/compare.js',
+    'dist/webview.js',
   ]) {
     assert(files.includes(f), 'Missing file ' + f);
   }
@@ -51,7 +47,6 @@ for (const cwd of ['extension', 'extension-hpc']) {
       ),
       'Unexpected file ' + f,
     );
-    if (cwd === 'extension-hpc') assert(!f.startsWith('backend/'));
   }
   console.log(
     cmd([

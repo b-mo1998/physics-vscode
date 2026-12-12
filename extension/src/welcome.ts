@@ -16,9 +16,8 @@ export function welcome(runtime: ScientificRuntime) {
   ));
   const nonce = randomBytes(18).toString('base64');
   const report = async () => {
-    const [status, commands] = await Promise.all([runtime.status(), vscode.commands.getCommands(true)]);
-    if (visible === panel)
-      void panel.webview.postMessage({ ...status, hpcAvailable: commands.includes('physics.hpc.dashboard') });
+    const status = await runtime.status();
+    if (visible === panel) void panel.webview.postMessage(status);
   };
   panel.onDidChangeViewState(({ webviewPanel }) => {
     if (webviewPanel.active) void report();
@@ -38,7 +37,6 @@ export function welcome(runtime: ScientificRuntime) {
         'openFile',
         'open',
         'example',
-        'hpc.dashboard',
         'compare',
         'configureRuntime',
         'repairRuntime',
@@ -69,10 +67,10 @@ export function welcome(runtime: ScientificRuntime) {
  <div class="links"><button data-id="repairRuntime">Repair installation…</button><button class="link" data-id="configureRuntime">Choose Python</button><button class="link" data-id="diagnostics">Run diagnostics</button></div></section>
  <section class="row"><div><h2>Find a calculation</h2><p>In the Physics sidebar, expand <b>Files and Folders</b>. Click a folder name to analyze it or its arrow to browse. In Explorer, right-click a folder and select <b>Open in Physics</b>.</p></div></section>
  <section class="row"><div><h2>Work with a run</h2><p>Open <b>Research Tools</b> to check inputs, monitor convergence or preview a Slurm job. The selected calculation follows the last Physics tab you used. Changing directories in a terminal leaves that selection in place.</p></div><button data-id="actions">Browse all tools</button></section>
- <section class="row"><div><h2>Remote calculations</h2><p>${vscode.env.remoteName ? 'Physics reads files and runs Python on this remote host. Choose a folder here to analyze the saved outputs.' : 'Connect with Remote SSH and install Physics in the remote window to read calculations on the cluster.'}</p></div><button hidden data-id="hpc.dashboard">Cluster dashboard</button></section>
+ <section class="row"><div><h2>Remote calculations</h2><p>${vscode.env.remoteName ? 'Physics reads files and runs Python on this remote host. Choose a folder here to analyze the saved outputs.' : 'Connect with Remote SSH and install Physics in the remote window to read calculations on the cluster.'}</p></div></section>
  <section class="row"><div><h2>Compare calculations</h2><p>Compare up to six folders and overlay compatible plots.</p></div><button data-id="compare">Compare</button></section>
  <section class="links"><button class="link" data-id="settings">Physics settings</button></section>
  <script nonce="${nonce}">const api=acquireVsCodeApi(),q=s=>document.querySelector(s);
  document.querySelectorAll('button').forEach(b=>b.onclick=()=>api.postMessage(b.dataset.id));
- window.addEventListener('message',({data:d})=>{q('[data-id="hpc.dashboard"]').hidden=!d.hpcAvailable;q('.status').classList.toggle('ok',d.ok);q('#health').textContent=d.ok?'Ready to analyze calculations':'Set up Python to start analyzing';q('#location').textContent=d.host;q('#detail').textContent=d.message+(d.interpreter?' · '+d.interpreter:'');q('[data-id=repairRuntime]').className=d.ok?'link':'primary';q('[data-id=repairRuntime]').textContent=d.ok?'Repair installation…':'Set up Python…';});api.postMessage('ready');</script></body></html>`;
+ window.addEventListener('message',({data:d})=>{q('.status').classList.toggle('ok',d.ok);q('#health').textContent=d.ok?'Ready to analyze calculations':'Set up Python to start analyzing';q('#location').textContent=d.host;q('#detail').textContent=d.message+(d.interpreter?' · '+d.interpreter:'');q('[data-id=repairRuntime]').className=d.ok?'link':'primary';q('[data-id=repairRuntime]').textContent=d.ok?'Repair installation…':'Set up Python…';});api.postMessage('ready');</script></body></html>`;
 }

@@ -58,22 +58,6 @@ const groups: [string, [string, string, string][]][] = [
     ],
   ],
   [
-    'Cluster Manager',
-    [
-      [
-        'physics.hpc.dashboard',
-        'Open Cluster Dashboard',
-        'Check your connection, resource requests and job progress. Review a job before cancelling it.',
-      ],
-      [
-        'physics.hpc.connect',
-        'Connect to HPC3',
-        'Reuse an available development allocation and open your remote workspace.',
-      ],
-      ['physics.hpc.other', 'Other SSH Hosts', 'Choose a host or configure a saved SSH profile.'],
-    ],
-  ],
-  [
     'Optional coding assistants',
     [
       [
@@ -126,13 +110,11 @@ export function actions(current: () => vscode.Uri | undefined = () => undefined)
   const nonce = randomBytes(16).toString('hex');
   // Folder names can contain HTML. Never interpolate them into the document.
   const update = async () => {
-    const commands = await vscode.commands.getCommands(true);
     if (existing !== panel) return;
     const target = current();
     void panel.webview.postMessage({
       folder: target?.fsPath,
       target: target?.toString(),
-      commands: commands.filter((id) => id.startsWith('physics.hpc.')),
     });
   };
   panel.webview.html = `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
@@ -153,7 +135,7 @@ button strong{font-weight:550;color:var(--vscode-textLink-foreground)}
 button span{color:var(--vscode-descriptionForeground);font-size:13px}
 </style></head><body><h1>Research tools</h1>
 <div class="target"><small>Selected calculation</small><b id="folder"></b><p>Validation, monitoring, job previews and history use this folder. Select a different Physics tab or open another calculation folder to change it.</p></div>
-${groups.map(([heading, items]) => `<section ${items[0][0].startsWith('physics.hpc.') ? 'id="cluster" hidden' : ''}><h2>${heading}</h2><div class="grid">${items.map(([id, label, description]) => `<button data-command="${id}"><strong>${label}</strong><span>${description}</span></button>`).join('')}</div></section>`).join('')}
+${groups.map(([heading, items]) => `<section><h2>${heading}</h2><div class="grid">${items.map(([id, label, description]) => `<button data-command="${id}"><strong>${label}</strong><span>${description}</span></button>`).join('')}</div></section>`).join('')}
 <script nonce="${nonce}">
 const api=acquireVsCodeApi();
 let target;
@@ -161,9 +143,6 @@ document.querySelectorAll('button').forEach(b=>b.onclick=()=>api.postMessage({id
 window.addEventListener('message',({data})=>{
  target=data.target;
  document.getElementById('folder').textContent=data.folder||'Choose a folder when you start a tool.';
- const cluster=document.getElementById('cluster');
- cluster.querySelectorAll('button').forEach(b=>b.hidden=!data.commands.includes(b.dataset.command));
- cluster.hidden=!cluster.querySelector('button:not([hidden])');
 });
 api.postMessage('ready');
 </script></body></html>`;

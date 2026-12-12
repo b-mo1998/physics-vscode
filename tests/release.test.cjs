@@ -102,30 +102,24 @@ test('export dialog cancellation does not write and invalid extensions are rejec
   await assert.rejects(exportData(undefined, { name: 'my.sh', content: 'x' }));
   assert.equal(await exportData(undefined, { name: 'graphene.csv', content: 'x' }), false);
 });
-test('all user-facing command IDs are distinct across the two extensions', () => {
-  const commands = ['extension', 'extension-hpc'].flatMap((d) =>
+test('all user-facing command IDs are distinct', () => {
+  const commands = ['extension'].flatMap((d) =>
     require('../' + d + '/package.json').contributes.commands.map((c) => c.command),
   );
   assert.equal(new Set(commands).size, commands.length);
 });
 
-test('HPC3 can borrow the optional companion account, never a hard-coded binary', async () => {
+test('Remote jobs use explicit account and executable settings', async () => {
   const cfg = { 'job.modules': 'intel/2022.2 openmpi/4.1.2/intel.2022.2' };
   const vscode = {
     env: { remoteName: 'ssh-remote' },
     workspace: { getConfiguration: () => ({ get: (key) => cfg[key] }) },
-    commands: {
-      executeCommand: async (key) => {
-        assert.equal(key, 'physics.hpc.jobAccount');
-        return 'lab';
-      },
-    },
   };
   const { jobDefaults, clusterProfile } = load('src/workflows.ts', vscode, {
     'node:os': { hostname: () => 'hpc3-l18-04' },
   });
   assert.equal(clusterProfile(), 'HPC3');
-  assert.equal((await jobDefaults()).account, 'lab');
+  assert.equal((await jobDefaults()).account, undefined);
   assert.equal((await jobDefaults()).executable, undefined);
   cfg['job.profile'] = 'slurm';
   assert.equal(clusterProfile(), 'Slurm');

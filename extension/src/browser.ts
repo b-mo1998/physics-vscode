@@ -66,14 +66,10 @@ export class PhysicsBrowser implements vscode.TreeDataProvider<PhysicsFile> {
             new PhysicsFile(vscode.Uri.joinPath(item.uri, name), !!(type & vscode.FileType.Directory)),
         );
     } catch (e) {
-      const hasCluster =
-        vscode.env.remoteName && (await vscode.commands.getCommands(true)).includes('physics.hpc.dashboard');
-      const actions = hasCluster ? ['Retry', 'Connection checks'] : ['Retry'];
       void vscode.window
-        .showErrorMessage('Could not browse ' + item.uri.path + '. ' + String(e), ...actions)
+        .showErrorMessage('Could not browse ' + item.uri.path + '. ' + String(e), 'Retry')
         .then((answer) => {
           if (answer === 'Retry') this.changed.fire();
-          if (answer === 'Connection checks') void vscode.commands.executeCommand('physics.hpc.dashboard');
         });
       return [];
     } finally {

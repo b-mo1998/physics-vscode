@@ -1,10 +1,10 @@
 # Physics — Scientific Workspaces
 
-Open a VASP run in desktop VS Code. Inspect the crystal, compare results, validate your inputs and follow convergence in the same window. Physics works independently with local files or a Remote SSH workspace. Reading existing results requires no VASP license key, AI account or cluster manager.
+Open a VASP run in desktop VS Code. Inspect the crystal, compare results, validate your inputs and follow convergence in the same window. Physics works independently with local files or a Remote SSH workspace. Reading existing results requires no VASP license key or AI account.
 
 ## Your first calculation
 
-1. In VS Code 1.109 or later, choose **Extensions → … → Install from VSIX…** and select `physics-science-0.6.0.vsix`. For remote work, install it in the **SSH** window too.
+1. In VS Code 1.109 or later, choose **Extensions → … → Install from VSIX…** and select `physics-science-0.6.1.vsix`. For remote work, install it in the **SSH** window too.
 2. Open a project you trust. Select the **atom icon → Setup & Help**. If the icon is hidden, run **Physics: Setup and Help** from the Command Palette.
 3. Verify the computer and Python environment. If setup is needed, select **Set up Python…** to create a private environment, or **Choose Python → Choose interpreter** for an existing one.
 4. Select **Try Graphene Example**. Rotate the unit cell and open **Bands & DOS**. The two model bands meet at K. This example uses an analytical model with a 2.7 eV hopping parameter, an energy zero at the crossing and no submission inputs.
@@ -48,6 +48,6 @@ MCP clients on your account and host can read the shared data, including plots, 
 
 Setup runs where your files live. Use 64-bit Python 3.12–3.14 with venv and pip. Python 3.13 is recommended. After confirmation the installer downloads binary wheels into a new environment and selects it after a successful health check. For restricted clusters, use an existing environment with the packages listed in `backend/requirements.txt`. Check **Setup & Help → Run diagnostics** if analysis fails. Large grids and trajectory indexes need temporary disk space on the calculation host.
 
-Use the separate **HPC — Cluster Manager** locally for SSH profiles and HPC3 job controls. Optional MCP clients use their own accounts. No AI API is included.
+Optional MCP clients use their own accounts. No AI API is included.
 
 The first-party extension and VASP Analyzer core are MIT licensed. See `LICENSE`, `backend/vendor/VASP-ANALYZER-LICENSE` and `dist/THIRD-PARTY-NOTICES.txt`.

@@ -2,7 +2,7 @@
   "name": "physics-science",
   "displayName": "Physics — Scientific Workspaces",
   "publisher": "physics-ide",
-  "version": "0.6.0",
+  "version": "0.6.1",
   "description": "Open VASP calculations in VS Code. Inspect crystals, compare bands and charge density, validate inputs and follow convergence locally or over SSH.",
   "license": "MIT",
   "engines": {
@@ -19,7 +19,6 @@
   "activationEvents": [
     "onStartupFinished",
     "onCommand:physics.runtimeStatus",
-    "onCommand:physics.remoteTerminal",
     "onWebviewPanel:physics.calculation"
   ],
   "capabilities": {

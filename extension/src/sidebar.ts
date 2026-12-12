@@ -2,11 +2,10 @@ import * as vscode from 'vscode';
 import * as path from 'node:path';
 import { hostname } from 'node:os';
 
-type Recent = { uri: string; label: string; activeHost?: boolean; path?: string };
+type Recent = { uri: string; label: string };
 type Row = vscode.TreeItem & {
   folder?: string;
   raw?: string;
-  fromCluster?: boolean;
   aliases?: string[];
   children?: Row[];
 };
@@ -51,7 +50,6 @@ export class WorkspaceTree implements vscode.TreeDataProvider<Row> {
           }
         }),
       );
-    reg('pinsChanged', () => this.refresh());
     reg('settings', () =>
       vscode.commands.executeCommand('workbench.action.openSettings', '@ext:physics-ide.physics-science'),
     );
@@ -65,7 +63,6 @@ export class WorkspaceTree implements vscode.TreeDataProvider<Row> {
     });
     reg('removePin', async (row: Row) => {
       if (!row?.raw) return;
-      if (row.fromCluster) await vscode.commands.executeCommand('physics.hpc.unpin', row.raw);
       await ctx.globalState.update(
         'sciencePinned',
         this.storedPins().filter((x) => x.uri !== row.raw && !row.aliases?.includes(x.uri)),
@@ -100,15 +97,6 @@ export class WorkspaceTree implements vscode.TreeDataProvider<Row> {
   getTreeItem(i: Row) {
     return i;
   }
-  private async hasHPC() {
-    // The UI extension needs a workspace URI to map file: paths to an SSH authority.
-    if (
-      vscode.env.remoteName &&
-      (vscode.env.remoteName !== 'ssh-remote' || !vscode.workspace.workspaceFolders?.length)
-    )
-      return false;
-    return (await vscode.commands.getCommands(true)).includes('physics.hpc.pins');
-  }
   private storedPins() {
     return this.ctx.globalState.get<Recent[]>('sciencePinned', []);
   }
@@ -117,13 +105,10 @@ export class WorkspaceTree implements vscode.TreeDataProvider<Row> {
   }
   async pin(uri: vscode.Uri) {
     const raw = uri.toString();
-    if (await this.hasHPC()) {
-      await vscode.commands.executeCommand('physics.hpc.pin', uri, true);
-    } else
-      await this.ctx.globalState.update('sciencePinned', [
-        { uri: raw, label: path.posix.basename(uri.path) || uri.path },
-        ...this.storedPins().filter((x) => x.uri !== raw),
-      ]);
+    await this.ctx.globalState.update('sciencePinned', [
+      { uri: raw, label: path.posix.basename(uri.path) || uri.path },
+      ...this.storedPins().filter((x) => x.uri !== raw),
+    ]);
     this.refresh();
   }
   async remember(uri: vscode.Uri) {
@@ -137,29 +122,18 @@ export class WorkspaceTree implements vscode.TreeDataProvider<Row> {
   }
   async getChildren(item?: Row): Promise<Row[]> {
     if (item) return item.children || [];
-    let clusterPins: Recent[] = [];
-    try {
-      if (await this.hasHPC())
-        clusterPins = (await vscode.commands.executeCommand<Recent[]>('physics.hpc.pins')) || [];
-    } catch {}
-    // Keep standalone pins visible after the optional cluster extension is installed.
-    const rows = (list: Recent[], pinned: boolean, fromCluster = false) =>
+    const rows = (list: Recent[], pinned: boolean) =>
       list.flatMap((p) => {
         const uri = vscode.Uri.parse(p.uri);
-        const current = vscode.workspace.workspaceFolders?.[0]?.uri;
-        if (p.activeHost === false || (p.activeHost === undefined && !sameHost(uri))) return [];
-        const target = p.activeHost
-          ? current?.with({ path: p.path || uri.path }) || vscode.Uri.file(p.path || uri.path)
-          : uri;
+        if (!sameHost(uri)) return [];
+        const target = uri;
         const i = action(p.label, pinned ? 'pinned' : 'history', 'physics.open', [target], target.fsPath);
         i.folder = target.path;
         i.contextValue = pinned ? 'physicsPinned' : 'physicsRecent';
         i.raw = p.uri;
-        i.fromCluster = fromCluster;
         i.description = path.posix.basename(path.posix.dirname(target.path));
         return [i];
       });
-    // Paths from the local UI extension can have a different URI scheme on SSH.
     const seen = new Map<string, Row>();
     const hpc3 = vscode.env.remoteName === 'ssh-remote' && /^hpc3[-.]/i.test(hostname());
     const unique = (row: Row) => {
@@ -174,7 +148,7 @@ export class WorkspaceTree implements vscode.TreeDataProvider<Row> {
       seen.set(key, row);
       return true;
     };
-    const pinned = [...rows(clusterPins, true, true), ...rows(this.storedPins(), true)].filter(unique);
+    const pinned = rows(this.storedPins(), true).filter(unique);
     const recent = rows(this.recent(), false).filter(unique).slice(0, 5);
     const current = this.current();
     const target = current?.fsPath;

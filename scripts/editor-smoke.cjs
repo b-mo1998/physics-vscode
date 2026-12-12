@@ -21,25 +21,19 @@ exports.run = async () => {
   const result = { mode, success: false, version: require('../package.json').version };
   const run = vscode.commands.executeCommand;
   try {
-    assert.ok(['science', 'both', 'hpc'].includes(mode));
+    assert.equal(mode, 'science');
     assert.ok(vscode.workspace.isTrusted);
-    const enabled = [];
-    for (const name of ['science', 'hpc']) {
-      const ext = vscode.extensions.getExtension('physics-ide.physics-' + name);
-      assert.equal(!!ext, mode === 'both' || name === mode, name + ' extension availability');
-      if (!ext) continue;
-      assert.equal(ext.packageJSON.version, result.version);
-      await ext.activate();
-      enabled.push(ext);
-    }
+    const ext = vscode.extensions.getExtension('physics-ide.physics-science');
+    assert.ok(ext);
+    assert.equal(ext.packageJSON.version, result.version);
+    await ext.activate();
     const list = await vscode.commands.getCommands(true);
-    for (const ext of enabled)
-      for (const { command } of ext.packageJSON.contributes.commands) assert(list.includes(command), command);
+    for (const { command } of ext.packageJSON.contributes.commands) assert(list.includes(command), command);
     const scratch = path.join(path.dirname(report), 'Sample calculation');
     fs.mkdirSync(scratch, { recursive: true });
     fs.writeFileSync(path.join(scratch, 'POSCAR'), 'Si\n1\n4 0 0\n0 4 0\n0 0 4\nSi\n1\nDirect\n0 0 0\n');
     const folder = vscode.Uri.file(scratch);
-    if (mode !== 'hpc') {
+    {
       const health = await run('physics.runtimeStatus');
       assert(health.ok, health.message);
       result.python = health.message;
@@ -61,17 +55,6 @@ exports.run = async () => {
       await run('physics.openInPhysics', vscode.Uri.joinPath(folder, 'POSCAR'));
       await opened(/POSCAR/);
       await pause(1100);
-    }
-    if (mode !== 'science') {
-      await run('workbench.view.extension.physicsHPC');
-      await run('physics.hpc.dashboard');
-      await run('physics.hpc.dashboard');
-      await opened(/Dashboard/);
-      if (mode === 'hpc') await run('physics.hpc.pin', folder);
-      const pins = await run('physics.hpc.pins');
-      assert(pins.some((p) => p.uri === folder.toString()));
-      await run('physics.hpc.unpin', folder.toString());
-      assert.equal((await run('physics.hpc.pins')).length, 0);
     }
     result.tabs = tabs();
     result.success = true;

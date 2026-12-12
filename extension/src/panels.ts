@@ -6,7 +6,7 @@ export function html(ctx: vscode.ExtensionContext, view: vscode.Webview, entry =
   view.options = { enableScripts: true, localResourceRoots: [vscode.Uri.joinPath(ctx.extensionUri, 'dist')] };
   const nonce = randomBytes(18).toString('base64');
   const uri = (name: string) => view.asWebviewUri(vscode.Uri.joinPath(ctx.extensionUri, 'dist', name));
-  return `<!doctype html><html><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src ${view.cspSource} data: blob:; style-src ${view.cspSource} 'unsafe-inline'; script-src 'nonce-${nonce}'; font-src ${view.cspSource}; worker-src blob:;"><link rel="stylesheet" href="${uri(entry + '.css')}"></head><body data-hpc="${vscode.env.remoteName === 'ssh-remote'}"><div id="root"></div><script nonce="${nonce}" src="${uri('plotly.min.js')}"></script><script nonce="${nonce}" src="${uri(entry + '.js')}"></script></body></html>`;
+  return `<!doctype html><html><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src ${view.cspSource} data: blob:; style-src ${view.cspSource} 'unsafe-inline'; script-src 'nonce-${nonce}'; font-src ${view.cspSource}; worker-src blob:;"><link rel="stylesheet" href="${uri(entry + '.css')}"></head><body><div id="root"></div><script nonce="${nonce}" src="${uri('plotly.min.js')}"></script><script nonce="${nonce}" src="${uri(entry + '.js')}"></script></body></html>`;
 }
 export async function savePresets(ctx: vscode.ExtensionContext, p: any) {
   if (!Array.isArray(p.figurePresets) || JSON.stringify(p.figurePresets).length > 128 * 1024)
