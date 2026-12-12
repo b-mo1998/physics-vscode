@@ -1,0 +1,9 @@
+{
+  "publisher": "local",
+  "name": "physics-integration-probe",
+  "version": "0.0.1",
+  "engines": { "vscode": "^1.109.0" },
+  "extensionKind": ["ui"],
+  "main": "./index.js",
+  "activationEvents": []
+}

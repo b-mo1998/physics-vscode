@@ -1,0 +1,145 @@
+.figure-dialog {
+  padding: 0;
+  border-radius: 12px;
+  color: var(--text);
+  background: var(--panel);
+  border: 1px solid var(--line);
+  box-shadow: 0 20px 90px #0004;
+  max-width: 940px;
+  width: calc(100% - 24px);
+  max-height: calc(100vh - 24px);
+  overscroll-behavior: contain;
+}
+.figure-dialog::backdrop {
+  background: #0813247a;
+}
+.figure-dialog[open] {
+  display: flex;
+  flex-direction: column;
+}
+.figure-heading,
+.figure-buttons {
+  padding: 14px 18px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  justify-content: space-between;
+}
+.figure-heading p {
+  margin: 2px 0 0;
+}
+.figure-heading strong {
+  font-size: 15px;
+}
+.figure-heading button {
+  background: transparent;
+  border: none;
+}
+.figure-buttons {
+  justify-content: flex-end;
+  border-top: 1px solid var(--line);
+}
+.figure-dialog .format-picker {
+  padding: 0 18px 14px;
+  display: flex;
+  gap: 4px;
+  border-bottom: 1px solid var(--line);
+}
+.format-picker button {
+  background: transparent;
+  font-weight: 600;
+  min-width: min(14vw, 62px);
+  padding: 5px 7px;
+}
+.format-picker button[aria-pressed='true'] {
+  background: var(--selected);
+  color: var(--selected-text);
+  border-color: var(--accent);
+}
+.figure-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 320px;
+  min-height: 0;
+}
+.figure-layout fieldset {
+  border: 0;
+  padding: 16px;
+  min-width: 0;
+  margin: 0;
+  overflow-y: auto;
+}
+.figure-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+.figure-fields .field,
+.figure-fields .toggle {
+  margin: 0;
+}
+.figure-fields .full {
+  grid-column: 1/-1;
+}
+.figure-colors {
+  display: flex;
+  gap: 10px;
+}
+.figure-colors label {
+  flex: 1;
+}
+.figure-colors input {
+  height: 32px;
+  padding: 1px;
+  cursor: pointer;
+}
+.figure-proof {
+  padding: 18px;
+  background: var(--bg);
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  overflow: auto;
+}
+.proof-image {
+  flex: 1;
+  min-height: 160px;
+  display: grid;
+  place-content: center;
+  min-width: 0;
+}
+.proof-image img {
+  display: block;
+  max-width: 100%;
+  max-height: min(430px, 47vh);
+  width: auto;
+  height: auto;
+  box-shadow: 0 4px 16px #0002;
+  background: white;
+}
+.figure-proof p {
+  margin: 10px 0 0;
+}
+.figure-dialog .csv-summary {
+  padding: 0 18px 10px;
+  overflow: auto;
+}
+.figure-dialog .notice.error {
+  margin: 8px 16px;
+  overflow: auto;
+}
+@media (max-width: 700px) {
+  .figure-layout {
+    display: block;
+    overflow: auto;
+  }
+  .figure-layout fieldset {
+    overflow: visible;
+  }
+  .proof-image img {
+    max-height: 32vh;
+  }
+  .figure-heading,
+  .figure-buttons {
+    padding: 10px 14px;
+  }
+}

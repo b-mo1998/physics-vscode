@@ -1,0 +1,4 @@
+src/**
+webview/**
+**/*.map
+**/__pycache__/**

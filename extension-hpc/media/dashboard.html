@@ -1,0 +1,383 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'nonce-__NONCE__'; script-src 'nonce-__NONCE__'">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>HPC3 dashboard</title>
+<style nonce="__NONCE__">
+:root {
+  --muted:var(--vscode-descriptionForeground,#939baa);
+  --line:var(--vscode-panel-border,#343a45);
+  --panel:var(--vscode-sideBar-background,#1c2129);
+  --text:var(--vscode-foreground,#dee4ed);
+  --base:var(--vscode-editor-background,#151920);
+  --accent:var(--vscode-textLink-foreground,#70bfff);
+  --positive:var(--vscode-testing-iconPassed,#49c798);
+  --error:var(--vscode-errorForeground,#f28b8b);
+}
+*{box-sizing:border-box}
+body{font:var(--vscode-font-size,13px)/1.5 var(--vscode-font-family,system-ui);margin:0 auto;background:var(--base);color:var(--text);max-width:1180px;padding:clamp(12px,3vw,36px);overflow-wrap:anywhere}
+h1,h2,h3,p,dl,dd{margin:0}h1{font-size:2em;letter-spacing:-.03em}h2{font-size:1.18em}h3{font-size:1em}
+small,.muted,dt{color:var(--muted);font-size:.93em}
+button,select,input{font:inherit;border-radius:5px;color:inherit;border:1px solid var(--vscode-contrastBorder,transparent);min-width:0}
+button{padding:5px 12px;cursor:pointer;background:var(--vscode-button-secondaryBackground,#343c48);color:var(--vscode-button-secondaryForeground,#ecf1fa)}
+button:hover{background:var(--vscode-button-secondaryHoverBackground,#404b59)}
+button.primary{background:var(--vscode-button-background,#216bb2);color:var(--vscode-button-foreground,white)}
+button.primary:hover{background:var(--vscode-button-hoverBackground,#3887d3)}
+button.plain{background:transparent;color:var(--text)}button.plain:hover{background:var(--vscode-toolbar-hoverBackground,#ffffff14)}
+button.danger{color:var(--error)}
+button:disabled{opacity:.55;cursor:default}
+:focus-visible{outline:2px solid var(--vscode-focusBorder,#2787de);outline-offset:2px}
+.row,.actions{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+.row{justify-content:space-between;gap:12px}
+header{margin:0 0 16px}
+section{background:var(--panel);border:1px solid var(--line);border-radius:10px;margin-bottom:16px;padding:clamp(12px,2vw,22px)}
+.rule{border-top:1px solid var(--line);margin-top:16px;padding-top:14px}
+.stat{display:grid;gap:12px;grid-template-columns:repeat(3,minmax(0,1fr));margin:18px 0}
+.stat dd{font-weight:550;font-size:1.28em;font-variant-numeric:tabular-nums}
+.state{display:inline-flex;align-items:center;gap:7px;font-size:.93em;font-weight:550;color:var(--text)}
+.state:before{content:'';display:block;width:.62em;height:.62em;background:var(--muted);border-radius:100%;flex:none}
+.state[data-tone=done]:before{background:var(--positive)}
+.state[data-tone=error]:before{background:var(--error)}
+.state[data-tone=checking]:before{background:var(--accent)}
+.tag{border:1px solid var(--line);padding:4px 10px;border-radius:24px}
+#detail{margin-top:2px}
+#folder{font-family:var(--vscode-editor-font-family,monospace);font-size:.92em}
+summary{cursor:pointer;list-style:none;min-width:0}summary::-webkit-details-marker{display:none}
+summary:before{content:"";display:inline-block;width:6px;height:6px;flex:none;border-right:1.5px solid var(--muted);border-bottom:1.5px solid var(--muted);transform:rotate(-45deg);margin:0 4px 0 2px}
+details[open]>summary:before{transform:rotate(45deg)}
+#checks summary{display:flex;align-items:center;gap:9px;font-weight:550}
+#completed{margin-left:auto;font-weight:400}
+#stages{display:grid;gap:9px;margin-top:12px}
+.stage{display:grid;gap:8px;grid-template-columns:minmax(130px,22%) minmax(0,1fr);align-items:baseline}
+.alert{margin-top:12px;color:var(--error)}.alert:empty{display:none}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin:14px 0 10px}
+.tabs button{padding:4px 10px;color:var(--muted);font-size:.94em}
+.tabs button[aria-pressed=true]{background:var(--vscode-list-activeSelectionBackground,#174b75);color:var(--vscode-list-activeSelectionForeground,white)}
+#queue{margin-top:12px}
+.job{border-top:1px solid var(--line)}
+.job summary{display:grid;gap:12px;grid-template-columns:auto minmax(0,2fr) minmax(0,1fr) minmax(0,1fr) minmax(0,1fr);align-items:center;padding:11px 0}
+.job summary:hover,.pin:hover{background:var(--vscode-list-hoverBackground,#ffffff05)}
+.job summary span{min-width:0}
+.job summary small{display:block;font-weight:400}
+.waitReason{color:var(--accent);margin-top:3px}#profiles:not(:empty){margin-top:12px}#profilePanel p{margin-top:6px}
+.job .name{overflow:hidden;white-space:nowrap;text-overflow:ellipsis;display:block}
+.job .facts{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(140px,100%),1fr));margin-bottom:10px}
+.job .content{padding:12px;background:var(--base);border-radius:6px;margin-bottom:10px;font-variant-numeric:tabular-nums}
+.job .workdir{grid-column:1/-1}
+.pin{display:flex;align-items:center;gap:12px;border-top:1px solid var(--line);padding:12px 0}
+.pin-info{flex:1;min-width:0}.pin-info small{display:block;margin-top:2px}
+.pin:last-child{padding-bottom:0}.pin button{padding:4px 10px}
+#pins{margin-top:12px}
+label{display:block;margin-bottom:12px}
+select,input{display:block;width:100%;margin-top:5px;padding:7px 9px;background:var(--vscode-input-background,var(--base));color:var(--vscode-input-foreground,var(--text));border-color:var(--vscode-input-border,var(--line))}
+#pinForm{margin:12px 0;background:var(--base);border:1px solid var(--line);border-radius:8px;padding:14px}
+.fields{display:grid;grid-template-columns:1fr 2fr;gap:12px}
+#pinError{margin:8px 0} [hidden]{display:none!important}
+@media(max-width:740px){.job summary{grid-template-columns:auto minmax(0,2fr) minmax(0,1.1fr) minmax(0,1fr)}.job .resources{display:none}.stat dd{font-size:1.1em}}
+@media(max-width:540px){.pin{align-items:flex-start;flex-direction:column;gap:8px}.pin-info{width:100%}.fields,.stage{grid-template-columns:minmax(0,1fr);gap:0}.job summary{grid-template-columns:auto minmax(0,2fr) minmax(0,1.2fr)}.timing{display:none}.stat{grid-template-columns:1fr 1fr}.stat div:last-child{grid-column:1/-1}.tabs button{padding:4px 8px}button{padding:5px 9px}#checks summary{flex-wrap:wrap}}
+@media(forced-colors:active){.state:before{border:1px solid currentColor}button[aria-pressed=true]{outline:1px solid Highlight}}
+</style>
+</head>
+<body>
+<header class="row">
+  <div class="actions"><h1 id="clusterTitle">HPC3</h1><span class="state tag" id="status" role="status">Checking</span></div>
+  <div class="actions"><button id="configure" class="plain">HPC3 cluster settings</button><button id="refresh">Refresh</button></div>
+</header>
+<main>
+<section aria-label="Cluster connection">
+  <div class="row">
+    <div><h2 id="workspaceTitle">Remote workspace</h2><p id="detail" class="muted"></p></div>
+    <div class="actions"><button id="terminal" hidden>Open remote terminal</button><button id="connect" class="primary">Connect to HPC3</button><button id="trust" class="primary" hidden>Manage trust</button></div>
+  </div>
+  <p class="alert" id="error" role="alert"></p>
+  <dl class="stat" id="session">
+    <div><dt>Editor job ID</dt><dd id="job">—</dd></div>
+    <div><dt>Editor time remaining</dt><dd id="remaining">—</dd></div>
+    <div><dt>Compute node</dt><dd id="node">—</dd></div>
+  </dl>
+  <small id="folderLabel">Workspace</small><p id="folder"></p>
+  <details id="checks" class="rule">
+    <summary>Connection checks <small id="completed"></small></summary>
+    <div id="stages"></div>
+    <div class="actions rule"><button id="home" hidden>Open home folder</button><button id="repair" hidden>Repair environment</button><button id="log">Open connection log</button></div>
+  </details>
+</section>
+<section id="jobPanel" aria-labelledby="jobsTitle">
+  <div class="row"><h2 id="jobsTitle">HPC3 Slurm jobs</h2><div class="actions"><button id="jobSettings" class="plain">VASP job settings</button><button id="submit" class="primary">Preview VASP job…</button></div></div>
+  <div class="tabs" role="group" aria-label="Filter jobs"><button class="plain" data-filter="active" aria-pressed="true">Running jobs</button><button class="plain" data-filter="pending" aria-pressed="false">Jobs waiting to start</button><button class="plain" data-filter="other" aria-pressed="false" hidden>Other job states</button><button class="plain" data-filter="history" aria-pressed="false">Job history</button></div>
+  <p id="queueMessage" class="muted"></p><div id="queue"></div>
+</section>
+<section id="profilePanel" aria-labelledby="profileTitle">
+  <div class="row">
+    <h2 id="profileTitle">SSH cluster profiles</h2>
+    <button id="other">Manage profiles…</button>
+  </div>
+  <p class="muted">Open a saved SSH host and folder. Editor allocations and Slurm controls are specific to HPC3.</p>
+  <div id="profiles"></div>
+</section>
+<section aria-labelledby="pinTitle">
+  <div class="row">
+    <h2 id="pinTitle">Pinned projects</h2>
+    <div class="actions"><button id="pin">Pin current folder</button><button id="addPin" class="primary" aria-expanded="false" aria-controls="pinForm">+ Add project</button></div>
+  </div>
+  <form id="pinForm" hidden>
+    <div class="fields">
+      <label>Location<select id="pinLocation"><option value="hpc3">HPC3</option><option value="local">This computer</option><option value="workspace">Current workspace host</option></select></label>
+      <label>Name (optional)<input id="pinName" placeholder="Graphene bands" maxlength="120"></label>
+    </div>
+    <label>Folder path<input id="pinPath" placeholder="/pub/username/project" required></label>
+    <small>Use an absolute path or browse on the current workspace host.</small>
+    <p id="pinError" role="alert" class="alert"></p>
+    <div class="actions"><button type="submit" id="savePin" class="primary">Add project</button><button type="button" id="browsePin">Browse folders…</button><button type="button" id="cancelPin" class="plain">Cancel</button></div>
+  </form>
+  <div id="pins"></div>
+</section>
+</main>
+<script nonce="__NONCE__">
+'use strict';
+const api = acquireVsCodeApi();
+const send = (command,args) => api.postMessage({command,args});
+const $ = id => document.getElementById(id);
+const make = (tag,text,cls) => {
+  const node = document.createElement(tag);
+  if (cls) node.className = cls;
+  if (text != null) node.textContent = text;
+  return node;
+};
+const button = (label,action,args,cls,title) => {
+  const b = make('button', label, cls);
+  if (title) b.setAttribute('aria-label',title);
+  b.onclick = () => send(action,args);
+  return b;
+};
+function field(label,value,cls){
+  const box=make('div',null,cls);
+  box.append(make('dt',label), make('dd',value||'—'));
+  return box;
+}
+function badge(text,tone){
+  const el = make('span',text,'state');
+  el.dataset.tone = tone;
+  return el;
+}
+function jobTone(state){
+  if (state==='RUNNING'||state==='COMPLETED') return 'done';
+  if (state==='PENDING'||state==='COMPLETING') return 'checking';
+  return /FAILED|TIMEOUT|CANCELLED|OUT_OF_MEMORY|NODE_FAIL/.test(state)?'error':'waiting';
+}
+const shortTime = t => t ? new Date(t).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'}) : '';
+let state, filter='active', pinKey='', jobKey='', profileKey='', stageError='', initial=true;
+function drawProfiles(s){
+  const key=JSON.stringify([s.profiles,s.trusted,s.otherHost]);
+  if(profileKey===key)return;
+  profileKey=key;
+  $('profilePanel').hidden=!s.trusted;
+  $('other').textContent=s.profiles?.length?'Manage profiles…':'Add or browse hosts…';
+  $('profiles').replaceChildren();
+  for(const p of s.profiles||[]){
+    const row=make('div',null,'pin'), info=make('div',null,'pin-info');
+    info.append(make('strong',p.alias),make('small',p.folder));
+    row.append(info,button('Open folder','openProfile',p.alias,null,'Open '+p.folder+' on '+p.alias));
+    $('profiles').append(row);
+  }
+}
+for (const id of ['other','configure','refresh','connect','home','trust','terminal','repair','log','jobSettings','submit','pin','browsePin']) $(id).onclick = () => send(id);
+const form=$('pinForm');
+function showForm(show) {
+  form.hidden=!show;
+  $('addPin').setAttribute('aria-expanded',String(show));
+  if (show) {
+    $('pinLocation').value=state.otherHost?'workspace':state.setup?'local':'hpc3';
+    $('pinPath').placeholder=state.otherHost?'/home/user/project':state.setup?'Choose a folder':'/pub/username/project';
+    $('pinPath').focus();
+  }
+  else $('addPin').focus();
+}
+$('addPin').onclick = () => showForm(form.hidden);
+$('cancelPin').onclick = () => showForm(false);
+form.onkeydown = e => { if(e.key==='Escape') showForm(false); };
+form.onsubmit = e => {
+  e.preventDefault();
+  $('pinError').textContent='';
+  $('savePin').disabled=true;
+  send('addPin',{path:$('pinPath').value,name:$('pinName').value,location:$('pinLocation').value});
+};
+function drawPins(s){
+  const key=JSON.stringify([s.pins,s.trusted]);
+  if (pinKey===key) return;
+  pinKey=key;
+  const pins=$('pins');
+  pins.replaceChildren();
+  if (!s.pins.length) pins.append(make('p','Add a local or remote folder to keep it within reach.','muted'));
+  s.pins.forEach(p=>{
+    const row=make('div',null,'pin'), info=make('div',null,'pin-info'), actions=make('div',null,'actions');
+    info.append(make('strong',p.label),make('small',(p.host||'Local')+'  ·  '+p.path));
+    const open=button('Open','open',p.uri,'primary','Open '+p.label);
+    const remove=button('Unpin','unpin',p.uri,'plain','Unpin '+p.label);
+    open.disabled=remove.disabled=!s.trusted;
+    actions.append(open,remove);
+    row.append(info,actions);
+    pins.append(row);
+  });
+}
+function jobRow(j){
+  const row=make('details',null,'job');
+  row.dataset.id=j.id;
+  const summary=make('summary');
+  const title=make('span');
+  title.title=j.name;
+  title.append(make('strong',j.id===state.jobId?'Editor session':j.name,'name'),make('small',j.id+' · '+(j.partition||'—')));
+  const pending=j.state==='PENDING';
+  const remaining=j.remainingText||j.remaining,limit=j.limitText||j.limit;
+  const timing=make('span',j.ended?j.ended.slice(5,16).replace('T',' '):pending?limit:remaining,'timing');
+  timing.append(make('small',j.ended?'Ended':pending?'Requested time':'Time left'));
+  const resource=make('span',(j.cpus||'—')+' CPU'+(j.cpus==='1'?'':'s'),'resources');
+  resource.append(make('small',j.gres&&j.gres!=='(null)'?j.gres:'—'));
+  const stateBadge=badge(j.label||j.state,jobTone(j.state));
+  stateBadge.title=j.state;
+  if (pending)title.append(make('small',j.waitFor||j.reason,'waitReason'));
+  summary.append(title,stateBadge,timing,resource);
+  const inner=make('div',null,'content'), facts=make('dl',null,'facts');
+  facts.append(field('CPUs',j.cpus),field('GPUs / other resources',j.gres),field('Time limit',limit),field('Partition',j.partition));
+  if (pending)facts.append(field('Reason for wait',j.waitFor||j.reason));
+  else facts.append(field('Elapsed time',j.duration||j.elapsed),field(j.ended?'Ended (cluster time)':'Time remaining',j.ended||remaining),field('Compute node',j.node));
+  facts.append(field('Slurm state',j.state));
+  if (j.id===state.jobId)facts.append(field('Purpose','Remote editor connection','workdir'));
+  if (j.ended) facts.append(field('Account',j.account),field('Requested memory',j.memory),field('Exit code',j.exit),field('Working directory',j.workdir,'workdir'));
+  inner.append(facts);
+  if (!j.ended){
+    const actions=make('div',null,'actions');
+    actions.append(button('View Slurm details','inspect',j.id,null,'Full details for job '+j.id),
+      button('Cancel job…','cancel',j.id,'plain danger','Cancel job '+j.id));
+    inner.append(actions);
+  }
+  row.append(summary,inner);
+  return row;
+}
+const tabs=[...document.querySelectorAll('[data-filter]')];
+for(const tab of tabs) tab.onclick=()=>{filter=tab.dataset.filter;initial=false;drawJobs(state)};
+function drawJobs(s){
+  if(!s) return;
+  const pending=s.jobs.filter(j=>j.state==='PENDING');
+  const active=s.jobs.filter(j=>j.state==='RUNNING');
+  const other=s.jobs.filter(j=>j.state!=='RUNNING'&&j.state!=='PENDING');
+  if(initial&&s.queueTime){if(!active.length)filter=pending.length?'pending':other.length?'other':'active';initial=false}
+  if(filter==='other'&&!other.length)filter='active';
+  const sets={active,pending,other,history:s.history};
+  const labels={active:'Running jobs',pending:'Jobs waiting to start',other:'Other job states',history:'Job history'};
+  for(const tab of tabs){
+    const key=tab.dataset.filter;
+    tab.hidden=key==='other'&&!other.length;
+    tab.textContent=labels[key]+'  ('+sets[key].length+')';
+    tab.setAttribute('aria-pressed',String(filter===key));
+  }
+  const data=sets[filter], history=filter==='history';
+  const updated=history?s.historyTime:s.queueTime;
+  let msg=history?'Last 24 hours · Up to 20 finished jobs':filter==='active'?'Expand a job to see allocated resources and time limits.':filter==='other'?'Jobs starting, finishing or paused. Expand a job to see its Slurm state.':'Expand a job to see requested resources and why it is waiting.';
+  if(!data.length) msg=history?'No finished jobs reported in the last 24 hours.':filter==='pending'?'No jobs are waiting to start.':'No jobs are running.';
+  if(!updated) msg=s.busy?'Reading Slurm…':s.setup?'Configure HPC3 to check the queue.':'Refresh to check the queue.';
+  else msg+='  ·  Updated '+shortTime(updated);
+  if(history&&s.historyError)msg=s.historyError+(updated?'  ·  Last read '+shortTime(updated):'');
+  else if(!history && s.stages[0].state==='error')msg=updated?'Showing the last queue update from '+shortTime(updated):'Queue unavailable.';
+  $('queueMessage').textContent=msg;
+  const key=JSON.stringify([filter,data]);
+  if(key===jobKey)return;
+  jobKey=key;
+  const queue=$('queue');
+  const opened=new Set([...queue.querySelectorAll('details[open]')].map(el=>el.dataset.id));
+  const focus=document.activeElement;
+  const selected=focus?.closest('.job')?.dataset.id;
+  const focusKey=focus?.getAttribute('aria-label');
+  queue.replaceChildren();
+  for (const j of data){
+    const row=jobRow(j);
+    if (opened.has(j.id)) row.open=true;
+    queue.append(row);
+    if(j.id===selected){
+      const target=[...row.querySelectorAll('button')].find(b=>b.getAttribute('aria-label')===focusKey)||row.querySelector('summary');
+      target.focus({preventScroll:true});
+    }
+  }
+}
+function drawStatus(s) {
+  $('clusterTitle').textContent=s.otherHost||(s.setup?'Cluster Manager':'HPC3');
+  $('session').hidden=!!s.otherHost||s.setup||!s.trusted;
+  $('jobPanel').hidden=!!s.otherHost||s.setup||!s.trusted;
+  $('workspaceTitle').textContent=s.otherHost?'Remote workspace':s.setup?'Connect to a cluster':'Remote workspace';
+  $('configure').hidden=!!s.otherHost||s.setup;
+  $('checks').hidden=!!s.setup&&!s.otherHost;
+  $('refresh').hidden=!!s.setup&&!s.otherHost;
+  $('folder').hidden=$('folderLabel').hidden=!!s.setup&&!s.otherHost||!s.trusted;
+  $('status').textContent=s.status;
+  $('status').dataset.tone=s.tone;
+  $('detail').textContent=s.detail;
+  $('error').textContent=s.error;
+  $('job').textContent=s.jobId||'—';
+  $('remaining').textContent=s.remaining||'—';
+  $('node').textContent=s.node||'—';
+  $('folderLabel').textContent=s.otherHost||s.remote?'Current workspace':s.folder?'Default workspace':'Last workspace';
+  $('folder').textContent=s.folder||s.lastFolder||'Home directory';
+  $('connect').textContent=s.connecting?'Connecting…':s.otherHost?'Open HPC3 in new window':s.setup?'Set up HPC3…':s.remote?'Reconnect to HPC3':'Connect to HPC3';
+  $('connect').disabled=s.connecting;
+  $('connect').hidden=!s.trusted;
+  $('trust').hidden=s.trusted;
+  $('home').hidden=!s.trusted||s.setup||!s.remote;
+  $('home').disabled=s.connecting;
+  $('terminal').hidden=!(s.sshWorkspace??s.remote)||!s.trusted;
+  $('terminal').disabled=!s.workspaceReady||s.stages[s.otherHost?1:4].state==='checking';
+  $('refresh').textContent=s.busy?'Refreshing…':'Refresh';
+  $('refresh').disabled=s.busy||!s.trusted;
+  for(const id of ['configure','jobSettings','pin','addPin','log']) $(id).disabled=!s.trusted;
+  $('configure').disabled=!s.trusted||s.connecting;
+  $('pin').disabled=!s.canPin||!s.trusted;
+  $('jobSettings').hidden=!s.remote||s.missing;
+  $('submit').hidden=!s.remote;
+  $('submit').disabled=!s.workspaceReady||!s.trusted;
+  $('submit').textContent=s.missing?'Set up VASP job previews…':'Preview VASP job…';
+  $('submit').title=s.missing?'Install the optional Physics extension on this host.':'Review resources and the script before submitting.';
+  const stages=$('stages');
+  stages.replaceChildren();
+  for (const stage of s.stages) {
+    const row=make('div',null,'stage');
+    const stageIcon=badge(stage.name,stage.state);
+    stageIcon.setAttribute('aria-label',stage.name+' · '+stage.state);
+    row.append(stageIcon,make('span',stage.detail,'muted'));
+    stages.append(row);
+  }
+  const required=s.stages.filter((x,i)=>x.state!=='waiting'||i<(s.otherHost?1:4));
+  $('completed').textContent=required.filter(x=>x.state==='done').length+' / '+required.length+' ready';
+  const errors=s.stages.filter(x=>x.state==='error').map(x=>x.name).join();
+  if(errors&&stageError!==errors)$('checks').open=true;
+  stageError=errors;
+  $('repair').hidden=!s.remote||!s.trusted||!s.workspaceReady||s.stages.at(-1).state!=='error';
+  $('repair').textContent=s.missing?'Install Physics from VSIX…':'Repair scientific Python';
+}
+window.addEventListener('message',e=>{
+  const s=e.data;
+  if(s.type==='pinResult'){
+    $('savePin').disabled=false;
+    if(s.error)$('pinError').textContent=s.error;
+    else{form.reset();showForm(false)}
+  } else if(s.type==='pinBrowse'){
+    $('pinPath').value=s.path;
+    $('pinLocation').value=s.location;
+  } else if(s.type==='job'&&state){
+    initial=false;
+    filter='history';
+    drawJobs(state);
+    const row=[...$('queue').children].find(r=>r.dataset.id===s.id);
+    if(row){row.open=true;row.querySelector('summary').focus()}
+  } else if(s.type==='state'){
+    state=s;
+    drawStatus(s);
+    drawJobs(s);
+    drawPins(s);
+    drawProfiles(s);
+  }
+});
+send('ready');
+</script>
+</body>
+</html>

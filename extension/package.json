@@ -1,0 +1,388 @@
+{
+  "name": "physics-science",
+  "displayName": "Physics — Scientific Workspaces",
+  "publisher": "physics-ide",
+  "version": "0.6.0",
+  "description": "Open VASP calculations in VS Code. Inspect crystals, compare bands and charge density, validate inputs and follow convergence locally or over SSH.",
+  "license": "MIT",
+  "engines": {
+    "vscode": "^1.109.0"
+  },
+  "categories": [
+    "Visualization",
+    "Data Science"
+  ],
+  "main": "./dist/extension.js",
+  "extensionKind": [
+    "workspace"
+  ],
+  "activationEvents": [
+    "onStartupFinished",
+    "onCommand:physics.runtimeStatus",
+    "onCommand:physics.remoteTerminal",
+    "onWebviewPanel:physics.calculation"
+  ],
+  "capabilities": {
+    "untrustedWorkspaces": {
+      "supported": false,
+      "description": "Physics runs a local or remote Python process. Review workspace trust before opening calculations."
+    },
+    "virtualWorkspaces": {
+      "supported": false,
+      "description": "Open a folder on disk or connect through Remote SSH so Python can read calculation files."
+    }
+  },
+  "contributes": {
+    "commands": [
+      {
+        "command": "physics.welcome",
+        "title": "Physics: Setup and Help"
+      },
+      {
+        "command": "physics.open",
+        "title": "Physics: Open Calculation Folder"
+      },
+      {
+        "command": "physics.refresh",
+        "title": "Physics: Refresh Calculations",
+        "icon": "$(refresh)"
+      },
+      {
+        "command": "physics.openEditor",
+        "title": "Physics: Edit Atomic Structure"
+      },
+      {
+        "command": "physics.agentTools",
+        "title": "Physics: Manage Agent Tools"
+      },
+      {
+        "command": "physics.stopAgentSharing",
+        "title": "Physics: Stop Sharing with Agents"
+      },
+      {
+        "command": "physics.cancel",
+        "title": "Physics: Stop Scientific Analysis Process"
+      },
+      {
+        "command": "physics.diagnostics",
+        "title": "Physics: Check Python and Scientific Tools"
+      },
+      {
+        "command": "physics.restoreWorkspace",
+        "title": "Physics: Restore Workspace Tabs"
+      },
+      {
+        "command": "physics.openFile",
+        "title": "Physics: Open Calculation File"
+      },
+      {
+        "command": "physics.actions",
+        "title": "Physics: Browse All Research Tools"
+      },
+      {
+        "command": "physics.workflow.Validate",
+        "title": "Physics: Validate VASP Inputs"
+      },
+      {
+        "command": "physics.workflow.Monitor",
+        "title": "Physics: Monitor Calculation Convergence"
+      },
+      {
+        "command": "physics.workflow.History",
+        "title": "Physics: View Calculation History"
+      },
+      {
+        "command": "physics.workflow.Submit",
+        "title": "Physics: Preview Slurm Job"
+      },
+      {
+        "command": "physics.openInPhysics",
+        "title": "Open in Physics",
+        "icon": "$(beaker)"
+      },
+      {
+        "command": "physics.refreshBrowser",
+        "title": "Physics: Refresh File Browser",
+        "icon": "$(refresh)"
+      },
+      {
+        "command": "physics.configureRuntime",
+        "title": "Physics: Set Up Scientific Python"
+      },
+      {
+        "command": "physics.example",
+        "title": "Physics: Try Graphene Example",
+        "icon": "$(beaker)"
+      },
+      {
+        "command": "physics.compare",
+        "title": "Physics: Compare Calculations",
+        "icon": "$(diff)"
+      },
+      {
+        "command": "physics.repairRuntime",
+        "title": "Physics: Repair Installation",
+        "icon": "$(tools)"
+      },
+      {
+        "command": "physics.pinFolder",
+        "title": "Physics: Pin Calculation Folder",
+        "icon": "$(pin)"
+      },
+      {
+        "command": "physics.removePin",
+        "title": "Physics: Unpin Calculation",
+        "icon": "$(pinned)"
+      },
+      {
+        "command": "physics.forget",
+        "title": "Physics: Remove from Recent",
+        "icon": "$(close)"
+      },
+      {
+        "command": "physics.settings",
+        "title": "Physics: Open Physics Settings",
+        "icon": "$(settings-gear)"
+      }
+    ],
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "physics",
+          "title": "Physics",
+          "icon": "media/atom.svg"
+        }
+      ]
+    },
+    "views": {
+      "physics": [
+        {
+          "id": "physics.calculations",
+          "name": "Calculations"
+        },
+        {
+          "id": "physics.files",
+          "name": "Files and Folders",
+          "visibility": "collapsed"
+        }
+      ]
+    },
+    "menus": {
+      "explorer/context": [
+        {
+          "command": "physics.openInPhysics",
+          "group": "navigation@0",
+          "when": "explorerResourceIsFolder || resourceFilename =~ /^(POSCAR|CONTCAR|INCAR|KPOINTS|OUTCAR|EIGENVAL|PROCAR|DOSCAR|OSZICAR|CHG|CHGCAR|ELFCAR|LOCPOT|XDATCAR|vasprun[.]xml|band[.]yaml|.+[.]vasp)$/i"
+        },
+        {
+          "command": "physics.openEditor",
+          "when": "resourceFilename == POSCAR || resourceFilename == CONTCAR",
+          "group": "navigation"
+        },
+        {
+          "command": "physics.compare",
+          "when": "explorerResourceIsFolder",
+          "group": "physics@1"
+        },
+        {
+          "command": "physics.pinFolder",
+          "when": "explorerResourceIsFolder",
+          "group": "physics@2"
+        }
+      ],
+      "view/title": [
+        {
+          "command": "physics.refreshBrowser",
+          "when": "view == physics.files",
+          "group": "navigation"
+        },
+        {
+          "command": "physics.pinFolder",
+          "when": "view == physics.calculations",
+          "group": "navigation@0"
+        },
+        {
+          "command": "physics.settings",
+          "when": "view == physics.calculations",
+          "group": "navigation@1"
+        }
+      ],
+      "view/item/context": [
+        {
+          "command": "physics.removePin",
+          "when": "view == physics.calculations && viewItem == physicsPinned",
+          "group": "inline"
+        },
+        {
+          "command": "physics.forget",
+          "when": "view == physics.calculations && viewItem == physicsRecent",
+          "group": "inline"
+        },
+        {
+          "command": "physics.pinFolder",
+          "when": "view == physics.calculations && viewItem == physicsRecent",
+          "group": "inline"
+        }
+      ],
+      "commandPalette": [
+        {
+          "command": "physics.removePin",
+          "when": "false"
+        },
+        {
+          "command": "physics.forget",
+          "when": "false"
+        }
+      ]
+    },
+    "customEditors": [
+      {
+        "viewType": "physics.structureEditor",
+        "displayName": "Atomic Structure Editor",
+        "selector": [
+          {
+            "filenamePattern": "POSCAR"
+          },
+          {
+            "filenamePattern": "CONTCAR"
+          },
+          {
+            "filenamePattern": "*.vasp"
+          }
+        ],
+        "priority": "option"
+      }
+    ],
+    "languages": [
+      {
+        "id": "vasp-incar",
+        "aliases": [
+          "VASP INCAR"
+        ],
+        "filenames": [
+          "INCAR"
+        ],
+        "configuration": "language-configuration.json"
+      }
+    ],
+    "grammars": [
+      {
+        "language": "vasp-incar",
+        "scopeName": "source.vasp-incar",
+        "path": "./syntaxes/incar.json"
+      }
+    ],
+    "configuration": {
+      "title": "Physics — Scientific Workspaces",
+      "properties": {
+        "physics.pythonPath": {
+          "type": "string",
+          "default": "python3",
+          "scope": "machine-overridable",
+          "description": "Path to Python on the calculation host. Automatic setup checks Python 3.12–3.14. Python 3.13 is recommended."
+        },
+        "physics.backendExecutable": {
+          "type": "string",
+          "default": "",
+          "scope": "machine-overridable",
+          "description": "Optional path to a standalone Physics executable. Leave blank to detect Python automatically."
+        },
+        "physics.autoOpen": {
+          "type": "boolean",
+          "default": true,
+          "description": "Open a scientific workspace when a calculation folder is first opened."
+        },
+        "physics.job.account": {
+          "type": "string",
+          "default": "",
+          "description": "Default Slurm account for submission previews.",
+          "scope": "machine-overridable",
+          "ignoreSync": true
+        },
+        "physics.job.executable": {
+          "type": "string",
+          "default": "",
+          "description": "Optional absolute path to vasp_std, vasp_gam or vasp_ncl on this host. Leave blank to use the loaded modules.",
+          "scope": "machine-overridable",
+          "ignoreSync": true
+        },
+        "physics.job.modules": {
+          "type": "string",
+          "default": "",
+          "description": "Space-separated CPU environment modules on this cluster. Set these in Remote Settings.",
+          "scope": "machine-overridable",
+          "ignoreSync": true
+        },
+        "physics.job.partition": {
+          "type": "string",
+          "default": "",
+          "description": "Slurm CPU partition on this cluster. Check the name with your administrator.",
+          "scope": "machine-overridable",
+          "ignoreSync": true
+        },
+        "physics.job.nodes": {
+          "type": "integer",
+          "default": 1,
+          "description": "Number of nodes.",
+          "scope": "machine-overridable",
+          "ignoreSync": true
+        },
+        "physics.job.tasks": {
+          "type": "integer",
+          "default": 4,
+          "description": "MPI tasks per node.",
+          "scope": "machine-overridable",
+          "ignoreSync": true
+        },
+        "physics.job.memory": {
+          "type": "integer",
+          "default": 8,
+          "description": "Memory in GB per node.",
+          "scope": "machine-overridable",
+          "ignoreSync": true
+        },
+        "physics.job.hours": {
+          "type": "integer",
+          "default": 1,
+          "description": "Wall time in hours.",
+          "scope": "machine-overridable",
+          "ignoreSync": true
+        },
+        "physics.job.profile": {
+          "type": "string",
+          "enum": [
+            "auto",
+            "slurm",
+            "hpc3"
+          ],
+          "default": "auto",
+          "scope": "machine-overridable",
+          "ignoreSync": true,
+          "description": "CPU MPI script format. Auto uses HPC3 on recognized HPC3 hosts and generic Slurm elsewhere. Select a specific profile in Remote Settings to override detection."
+        }
+      }
+    },
+    "viewsWelcome": [
+      {
+        "view": "physics.files",
+        "contents": "Open a workspace to browse files. Click a folder name to analyze it or expand the arrow to see its contents.\n[Open Workspace Folder](command:workbench.action.files.openFolder)\n[Try Graphene Example](command:physics.example)"
+      }
+    ]
+  },
+  "icon": "media/physics.png",
+  "keywords": [
+    "VASP",
+    "crystal",
+    "band structure",
+    "phonons",
+    "computational physics",
+    "Slurm",
+    "density functional theory"
+  ],
+  "author": "Brandon Momanyi",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/b-mo1998/physics-vscode.git",
+    "directory": "extension"
+  }
+}

@@ -1,0 +1,28 @@
+{
+  "name": "physics-ide",
+  "private": true,
+  "version": "0.6.0",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "typecheck": "tsc --noEmit",
+    "test": "node --test tests/*.test.cjs",
+    "package:extensions": "npm run build && node scripts/package-extensions.mjs"
+  },
+  "dependencies": {
+    "react": "19.2.4",
+    "react-dom": "19.2.4",
+    "three": "0.183.2",
+    "plotly.js-dist-min": "3.4.0"
+  },
+  "devDependencies": {
+    "typescript": "5.9.3",
+    "esbuild": "0.27.3",
+    "@types/node": "22.19.15",
+    "@types/vscode": "1.109.0",
+    "@types/react": "19.2.14",
+    "@types/react-dom": "19.2.3",
+    "@types/three": "0.183.1",
+    "@vscode/vsce": "3.7.1",
+    "@playwright/test": "1.58.2"
+  }
+}

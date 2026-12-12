@@ -1,0 +1,1 @@
+{"scopeName":"source.vasp-incar","patterns":[{"name":"comment.line.number-sign","match":"[#\u0021].*$"},{"name":"keyword.control.vasp","match":"\\b[A-Za-z][A-Za-z0-9_]*(?=\\s*=)"},{"name":"constant.language.boolean","match":"(?i)\\.(TRUE|FALSE)\\."},{"name":"constant.numeric","match":"[-+]?(?:[0-9]+\\.?[0-9]*|\\.[0-9]+)(?:[eEdD][-+]?[0-9]+)?"}]}
